@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבצר הלבבות - חדר בריחה משפחתי</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gold: #ffd700;
+            --deep-blue: #1a2a6c;
+            --magic-purple: #b21f1f;
+            --stone-grey: #4a4a4a;
+            --parchment: #f4e4bc;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Assistant', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #game-container {
+            width: 90vw;
+            max-width: 1000px;
+            height: 80vh;
+            background: var(--parchment);
+            border: 15px solid #5d4037;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* עולם הפנטזיה - רקע דינמי */
+        #visual-area {
+            flex: 1;
+            position: relative;
+            background: #87ceeb;
+            overflow: hidden;
+            border-bottom: 5px solid #5d4037;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            animation: moveClouds 20s linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { right: -150px; }
+            to { right: 110%; }
+        }
+
+        #castle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 200px;
+            transition: all 1s ease;
+        }
+
+        .tower {
+            width: 60px;
+            height: 150px;
+            background: var(--stone-grey);
+            position: absolute;
+            bottom: 0;
+            border: 2px solid #222;
+        }
+
+        .tower-top {
+            width: 80px;
+            height: 40px;
+            background: #8b0000;
+            position: absolute;
+            top: -40px;
+            left: -10px;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+
+        #gate-container {
+            position: absolute;
+            bottom: 0;
+            left: 110px;
+            width: 80px;
+            height: 80px;
+            background: #5d4037;
+            overflow: hidden;
+            border-radius: 40px 40px 0 0;
+        }
+
+        #gate {
+            width: 100%;
+            height: 100%;
+            background: #3e2723;
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: top;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .gate-grid {
+            border: 1px solid #1a1110;
+            width: 20px;
+            height: 20px;
+        }
+
+        .gate-open {
+            transform: translateY(-100%);
+        }
+
+        /* אזור התוכן */
+        #content-area {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: rgba(255,255,255,0.3);
+        }
+
+        h1 {
+            font-family: 'Frank Ruhl Libre', serif;
+            color: var(--deep-blue);
+            margin-top: 0;
+            font-size: 2.5rem;
+        }
+
+        p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            max-width: 800px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid var(--stone-grey);
+            border-radius: 8px;
+            width: 250px;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            background: var(--magic-purple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: #8e1818;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            height: 24px;
+        }
+
+        /* רגש ושיתוף */
+        .emotional-task {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px dashed var(--primary-gold);
+            padding: 20px;
+            border-radius: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        /* מסך פתיחה וסיום */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        #progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 10px;
+            background: var(--primary-gold);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .dragon {
+            position: absolute;
+            width: 100px;
+            height: 60px;
+            transition: all 2s ease;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="progress-bar"></div>
+    
+    <!-- חלק ויזואלי -->
+    <div id="visual-area">
+        <div class="cloud" style="top: 20%; width: 100px; height: 40px; animation-delay: 0s;"></div>
+        <div class="cloud" style="top: 10%; width: 150px; height: 50px; animation-delay: -5s;"></div>
+        <div class="cloud" style="top: 30%; width: 120px; height: 45px; animation-delay: -10s;"></div>
+        
+        <!-- הדרקון -->
+        <svg class="dragon" id="dragon-svg" viewBox="0 0 100 100" style="right: 10%; top: 40%;">
+            <path d="M10,50 Q30,20 50,50 T90,50" fill="none" stroke="#2e7d32" stroke-width="8" />
+            <circle cx="90" cy="50" r="10" fill="#2e7d32" />
+            <circle cx="92" cy="48" r="2" fill="white" />
+        </svg>
+
+        <div id="castle">
+            <div class="tower" style="left: 0;"><div class="tower-top"></div></div>
+            <div class="tower" style="right: 0;"><div class="tower-top"></div></div>
+            <div id="gate-container">
+                <div id="gate">
+                    <!-- גריד של השער -->
+                    <div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div>
+                    <div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div>
+                    <div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div>
+                    <div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div><div class="gate-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- חלק התוכן -->
+    <div id="content-area">
+        <!-- מסך פתיחה -->
+        <div id="screen-start" class="screen active">
+            <h1>מבצר הלבבות</h1>
+            <p>שלום לכם, משפחה אמיצה! שלושת הגיבורים וההורה המלווה. הדרקון 'לב-זהב' נעל את שערי המבצר הקסום. רק שיתוף פעולה, חוכמה ופתיחות לב יפתחו את השערים.</p>
+            <button onclick="nextStep()">התחילו במסע</button>
+        </div>
+
+        <!-- שלב 1: מילים מבולבלות -->
+        <div id="screen-task-1" class="screen">
+            <h2>משימה 1: לחש הקסמים</h2>
+            <p>האותיות התבלבלו ברוח הקסומה! סדרו את המילה כדי לגלות מה הדרקון הכי אוהב:</p>
+            <h3 style="font-size: 2.5rem; letter-spacing: 5px;">ה פ ח מ ש מ</h3>
+            <div class="input-group">
+                <input type="text" id="ans-1" placeholder="הקלידו את המילה...">
+                <button onclick="checkTask(1, 'משפחה')">בדקו</button>
+            </div>
+            <div id="feedback-1" class="feedback"></div>
+        </div>
+
+        <!-- שלב 2: רגש 1 -->
+        <div id="screen-emo-1" class="screen">
+            <div class="emotional-task">
+                <h2>רגע של חיבור: כוחות העל</h2>
+                <p>כדי להתקדם, על כל אחד מהילדים לומר דבר אחד שהוא מעריך בהורה, ועל ההורה לומר דבר אחד שהוא מעריך בכל אחד מהילדים.</p>
+                <p><strong>כשתסיימו לשתף, לחצו על הכפתור.</strong></p>
+                <button onclick="nextStep()">שיתפנו והתחברנו</button>
+            </div>
+        </div>
+
+        <!-- שלב 3: מתמטיקה פנטזיה -->
+        <div id="screen-task-2" class="screen">
+            <h2>משימה 2: חידת האבירים</h2>
+            <p>במבצר יש 4 מגדלים. בכל מגדל יש 3 אבירים. לכל אביר יש 2 חרבות. כמה חרבות יש בכל המבצר?</p>
+            <div class="input-group">
+                <input type="number" id="ans-2" placeholder="הכניסו מספר...">
+                <button onclick="checkTask(2, '24')">בדקו</button>
+            </div>
+            <div id="feedback-2" class="feedback"></div>
+        </div>
+
+        <!-- שלב 4: מילים נרדפות -->
+        <div id="screen-task-3" class="screen">
+            <h2>משימה 3: שפת הקסם</h2>
+            <p>השומר דורש מילה נרדפת למילה <strong>"אמיץ"</strong> כדי לתת לכם לעבור:</p>
+            <div class="input-group">
+                <input type="text" id="ans-3" placeholder="רמז: מתחיל ב-ג'...">
+                <button onclick="checkTask(3, 'גיבור')">בדקו</button>
+            </div>
+            <div id="feedback-3" class="feedback"></div>
+        </div>
+
+        <!-- שלב 5: רגש 2 -->
+        <div id="screen-emo-2" class="screen">
+            <div class="emotional-task">
+                <h2>רגע של חיבור: חלום המבצר</h2>
+                <p>אם הייתם יכולים לבנות חדר אחד קסום בבית שלכם, שבו כולם תמיד שמחים - מה היה בתוך החדר הזה? שתפו זה את זה.</p>
+                <button onclick="nextStep()">המשך למשימה הסופית</button>
+            </div>
+        </div>
+
+        <!-- שלב 6: משימה סופית - מילים מבולבלות -->
+        <div id="screen-task-4" class="screen">
+            <h2>משימה אחרונה: מפתח הזהב</h2>
+            <p>המפתח נמצא בתוך המילה המבולבלת האחרונה. סדרו אותה:</p>
+            <h3 style="font-size: 2.5rem; letter-spacing: 5px;">ת פ ו פ ת ש ו</h3>
+            <div class="input-group">
+                <input type="text" id="ans-4" placeholder="רמז: מה שעשיתם כאן היום...">
+                <button onclick="checkTask(4, 'שותפות')">פתחו את השער</button>
+            </div>
+            <div id="feedback-4" class="feedback"></div>
+        </div>
+
+        <!-- מסך סיום -->
+        <div id="screen-win" class="screen">
+            <h1>ניצחתם! השער נפתח!</h1>
+            <p>משפחת הגיבורים הצליחה במשימה. המבצר פתוח בפניכם, והדרקון לב-זהב מעניק לכם את תואר "אבירי השותפות".</p>
+            <p><strong>כל הכבוד לילדים (בני 8, 10 ו-11) ולהורה המנצח!</strong></p>
+            <button onclick="location.reload()">שחקו שוב</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 0;
+    const screens = [
+        'screen-start',
+        'screen-task-1',
+        'screen-emo-1',
+        'screen-task-2',
+        'screen-task-3',
+        'screen-emo-2',
+        'screen-task-4',
+        'screen-win'
+    ];
+
+    function updateProgress() {
+        const percent = (currentStep / (screens.length - 1)) * 100;
+        document.getElementById('progress-bar').style.width = percent + '%';
+    }
+
+    function nextStep() {
+        // הסתרת מסך נוכחי
+        document.getElementById(screens[currentStep]).classList.remove('active');
+        currentStep++;
+        // הצגת מסך הבא
+        if (currentStep < screens.length) {
+            document.getElementById(screens[currentStep]).classList.add('active');
+            updateProgress();
+            animateWorld();
+        }
+    }
+
+    function checkTask(taskNum, correctAnswer) {
+        const input = document.getElementById(`ans-${taskNum}`).value.trim();
+        const feedback = document.getElementById(`feedback-${taskNum}`);
+
+        if (input === correctAnswer || (taskNum === 3 && (input === 'גיבור' || input === 'גיבורים' || input === 'נועז'))) {
+            feedback.style.color = 'green';
+            feedback.innerText = 'כל הכבוד! הצלחתם!';
+            
+            // אנימציית הצלחה
+            if (taskNum === 4) {
+                openGate();
+            }
+            
+            setTimeout(() => {
+                nextStep();
+            }, 1500);
+        } else {
+            feedback.style.color = 'red';
+            feedback.innerText = 'נסו שוב, אתם קרובים!';
+            // אפקט רעידה
+            document.getElementById(`ans-${taskNum}`).style.borderColor = 'red';
+            setTimeout(() => {
+                document.getElementById(`ans-${taskNum}`).style.borderColor = '#4a4a4a';
+            }, 500);
+        }
+    }
+
+    function openGate() {
+        const gate = document.getElementById('gate');
+        gate.classList.add('gate-open');
+    }
+
+    function animateWorld() {
+        const castle = document.getElementById('castle');
+        const dragon = document.getElementById('dragon-svg');
+        
+        // בכל שלב הטירה גדלה קצת או משנה צבע
+        castle.style.transform = `translateX(-50%) scale(${1 + currentStep * 0.05})`;
+        
+        // הדרקון זז
+        const randomX = Math.random() * 50;
+        const randomY = Math.random() * 30 + 10;
+        dragon.style.right = randomX + '%';
+        dragon.style.top = randomY + '%';
+    }
+
+    // הוספת האזנה למקש Enter בכל האינפוטים
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const btn = this.nextElementSibling;
+                if (btn) btn.click();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
